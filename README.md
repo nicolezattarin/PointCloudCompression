@@ -2,84 +2,92 @@
   <img src="assets/cover.png" alt="Cover: a street made of LiDAR points being squeezed into a small cube" width="100%" />
 </p>
 
-# PointCloudCompression
- 
-This project aims to provide an implementation of Point Cloud Compression (PCC) methods for segmented point clouds. 
+# Point Cloud Compression
 
+A comparison of four ways to compress the LiDAR point clouds recorded by a vehicle in a city. The points are already segmented, meaning that each one has a label for the type of object it belongs to.
 
-Developed together with Saverio Cavasin (@SvrCvs)
-## Task 
+Developed together with Saverio Cavasin ([@SvrCvs](https://github.com/SvrCvs)).
 
 <p align="center">
-  <img src="readme_imgs/task.png" width="800" title="Task">
+  <img src="readme_imgs/task.png" alt="Overview of the compression task" width="800" />
 </p>
+
+| Strategy | Code |
+| --- | --- |
+| [Draco](#1-draco) | [`DRACO.ipynb`](DRACO.ipynb) |
+| [DBSCAN clustering](#2-dbscan-clustering) | [`DBSCAN.ipynb`](DBSCAN.ipynb) |
+| [Autoencoder](#3-autoencoder) | [`PointNetAutoencoder`](PointNetAutoencoder) |
+| [2D projection](#4-2d-projection) | [`2DProjection.ipynb`](2DProjection.ipynb) |
 
 ## Dataset
-The dataset is the [SELMA](https://scanlab.dei.unipd.it/selma-dataset/) dataset, which is made by data collected by 3 LiDARs located on a vehicle in an urban scenario. 
-The location of the sensors is the following:
+
+We use [SELMA](https://scanlab.dei.unipd.it/selma-dataset/) [1], which contains data from three LiDARs mounted on a vehicle in an urban scenario. The sensors are placed as follows:
 
 <p align="center">
-  <img src="imgs/sensors.png" width="700" title="Dataset">
+  <img src="imgs/sensors.png" alt="Position of the sensors on the vehicle" width="700" />
 </p>
 
-An example of the dataset is shown in the figure below:
+This is an example of a segmented point cloud:
 
 <p align="center">
-  <img src="readme_imgs/pc.png" width="700" title="Dataset">
+  <img src="readme_imgs/pc.png" alt="Segmented point cloud" width="700" />
 </p>
 
+The classes are described on the [dataset page](https://scanlab.dei.unipd.it/selma-dataset/), and [`dataset_analysis.ipynb`](dataset_analysis.ipynb) explores the data.
 
-The point clouds are segmented in different classes, widely discussed [here](https://scanlab.dei.unipd.it/selma-dataset/).
+## Strategies
 
-## Strategies 
-### 1) **DRACO** [2] 
-A compression library for 3D geometric meshes and point clouds. It is based on the Google Draco library, which is a general-purpose 3D geometry compression library.
+### 1. Draco
+
+Draco is Google's library to compress 3D meshes and point clouds. We use it through the Python wrapper DracoPy [2].
 
 <p align="center">
-  <img src="readme_imgs/draco.png" width="600" title="Dataset">
+  <img src="readme_imgs/draco.png" alt="Results with Draco" width="600" />
 </p>
 
-### 2) **DBScan** 
-A density-based clustering algorithm. It is a popular algorithm for clustering in a spatial context. The algorithm groups together points that are closely packed together (points with many nearby neighbors), marking as outliers points that lie alone in low-density regions (whose nearest neighbors are too far away).
+### 2. DBSCAN clustering
+
+DBSCAN is a clustering algorithm based on density. It groups points that have many close neighbours, and marks isolated points in sparse regions as outliers.
 
 <p align="center">
-  <img src="readme_imgs/dbscan.png" width="600" title="Dataset">
+  <img src="readme_imgs/dbscan.png" alt="Results with DBSCAN" width="600" />
 </p>
 
-### 3) **Convolutional Autoencoder**
-Trained to learn a representation (encoding) of a sample, with the lowest possible loss in the reconstruction of the input data. 
-The network is composed by an encoder and a decoder. The encoder compresses the input data into a lower dimensional space, while the decoder reconstructs the input data from the compressed representation. The architecture of the network is the following:
+### 3. Autoencoder
+
+The encoder compresses the input into a smaller representation, and the decoder rebuilds the point cloud from it. The network is trained to keep the reconstruction as close as possible to the original.
 
 <p align="center">
-  <img src="readme_imgs/net.png" width="300" title="Dataset">
+  <img src="readme_imgs/net.png" alt="Architecture of the autoencoder" width="300" />
 </p>
 
-
-The training is done on 400 point clouds of each class, and the test is done on 100 point clouds of each class. The results are the following:
+We train on 400 point clouds per class and test on 100 per class:
 
 <p align="center">
-  <img src="readme_imgs/train.png" width="800" title="Dataset">
+  <img src="readme_imgs/train.png" alt="Training and test results" width="800" />
 </p>
 
-Some examples of the reconstruction are the following:
+Some examples of reconstruction:
 
 <p align="center">
-  <img src="readme_imgs/rec.png" width="800" title="Dataset">
+  <img src="readme_imgs/rec.png" alt="Original and reconstructed point clouds" width="800" />
 </p>
 
+### 4. 2D projection
 
-### 4) **2D Projection** [3][4]
-Finally, we propose to change the coordinate system of the point cloud from cartesian to spherical and then project the point cloud on a 2D plane, with a specific grid size. Some examples are the following:
+The last strategy follows the idea in [3] and [4]. We convert the points from Cartesian to spherical coordinates, then project them onto a 2D grid of fixed size. The result can be compressed like an image.
 
 <p align="center">
-  <img src="readme_imgs/img.png" width="600" title="Dataset">
+  <img src="readme_imgs/img.png" alt="Point clouds projected on a 2D grid" width="600" />
 </p>
 
+## References
 
-### References
+1. P. Testolina, F. Barbato, U. Michieli, M. Giordani, P. Zanuttigh and M. Zorzi. *SELMA: SEmantic Large-scale Multimodal Acquisitions in Variable Weather, Daytime and Viewpoints*, 2022.
+2. *DracoPy*, a Python wrapper for Google's Draco mesh compression library. [github.com/seung-lab/DracoPy](https://github.com/seung-lab/DracoPy)
+3. C. Tu, E. Takeuchi, A. Carballo and K. Takeda. *Point Cloud Compression for 3D LiDAR Sensor using Recurrent Neural Network with Residual Blocks*. ICRA 2019, pages 3274-3280.
+4. F. Nardo, D. Peressoni, P. Testolina, M. Giordani and A. Zanella. *Point Cloud Compression for Efficient Data Broadcasting: A Performance Comparison*, 2022.
 
-<p align="center">
-  <img src="readme_imgs/ref.png" width="500" title="Dataset">
-</p>
+## License
 
-
+Released under the [MIT License](LICENSE).
