@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/cover.png" alt="Cover: a street made of LiDAR points being squeezed into a small cube" width="100%" />
+  <img src="assets/cover.png" alt="A LiDAR scan of a street drawn as fine points, next to the same scan reduced to coarse squares" width="100%" />
 </p>
 
 # PointCloudCompression
